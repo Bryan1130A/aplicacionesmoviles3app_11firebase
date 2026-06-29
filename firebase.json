@@ -1,0 +1,22 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "aula-virtual-geapsi",
+          "appId": "1:1011246169979:android:e992d93efaa742532887de",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "aula-virtual-geapsi",
+          "configurations": {
+            "android": "1:1011246169979:android:e992d93efaa742532887de",
+            "web": "1:1011246169979:web:eae3ea749df582742887de"
+          }
+        }
+      }
+    }
+  }
+}
