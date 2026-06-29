@@ -1,74 +1,80 @@
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ReadScreen extends StatelessWidget {
   const ReadScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(body: SafeArea(child: lista()));
+    return Scaffold(
+      body: SafeArea(
+        child: lista(),
+      ),
+    );
   }
 }
 
 Widget lista() {
-  return FutureBuilder(
-    future: readFire(),
+  return FutureBuilder<List<Map<String, dynamic>>>(
+    future: readSupabase(),
     builder: (context, snapshot) {
-      if (snapshot.hasData) {
-        final data = snapshot.data!;
-
-        return ListView.builder(
-          itemCount: data.length,
-          itemBuilder: (context, index) {
-            final auto = data[index];
-            return Card(
-              child: ListTile(
-                title: Text(auto['placa']),
-                subtitle: Column(
-                  children: [
-                    Text('Marca ${auto['marca']}'),
-                    Text('Precio ${auto['precio']}'),
-                  ],
-                ),
-                trailing: TextButton(
-                  onPressed: () => deleteFire(auto['placa']),
-                  child: Icon(
-                    Icons.delete_forever,
-                    color: Colors.redAccent,
-                    size: 30,
-                  ),
-                ),
-              ),
-            );
-          },
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return const Center(
+          child: CircularProgressIndicator(),
         );
-      } else {
-        return Text('No hay datos');
       }
+
+      if (!snapshot.hasData || snapshot.data!.isEmpty) {
+        return const Center(
+          child: Text("No hay datos"),
+        );
+      }
+
+      final data = snapshot.data!;
+
+      return ListView.builder(
+        itemCount: data.length,
+        itemBuilder: (context, index) {
+          final auto = data[index];
+
+          return Card(
+            child: ListTile(
+              title: Text(auto['placa'].toString()),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text("Marca: ${auto['marca']}"),
+                  Text("Precio: ${auto['precio']}"),
+                ],
+              ),
+              trailing: IconButton(
+                icon: const Icon(
+                  Icons.delete_forever,
+                  color: Colors.red,
+                ),
+                onPressed: () async {
+                  await deleteSupabase(auto['placa']);
+                },
+              ),
+            ),
+          );
+        },
+      );
     },
   );
 }
 
-Future<List<dynamic>> readFire() async {
-  final ref = FirebaseDatabase.instance.ref();
-  final snapshot = await ref.child('autos/').get();
+Future<List<Map<String, dynamic>>> readSupabase() async {
+  final response = await Supabase.instance.client
+      .from('autos')
+      .select();
 
-  if (snapshot.exists) {
-    return snapshot.children.map((child) {
-      final data = Map.from(child.value as Map);
-
-      return {
-        'placa': child.key,
-        'marca': data['marca'],
-        'precio': data['precio'],
-      };
-    }).toList();
-  } else {
-    return [];
-  }
+  return List<Map<String, dynamic>>.from(response);
 }
 
-Future<void> deleteFire(String id) async {
-  final ref = FirebaseDatabase.instance.ref();
-  await ref.child('autos/$id').remove();
+Future<void> deleteSupabase(String placa) async {
+  await Supabase.instance.client
+      .from('autos')
+      .delete()
+      .eq('placa', placa);
 }

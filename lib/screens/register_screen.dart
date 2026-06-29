@@ -1,5 +1,5 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -18,52 +18,66 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Registro')),
+      appBar: AppBar(title: const Text("Registro")),
       body: Form(
         key: _formKey,
         child: Padding(
-          padding: const EdgeInsets.all(8.0),
+          padding: const EdgeInsets.all(8),
           child: Column(
-            mainAxisSize: .min,
-            spacing: 20,
+            mainAxisSize: MainAxisSize.min,
             children: [
               TextFormField(
-                decoration: InputDecoration(label: Text('Ingresa un username')),
                 controller: username,
-                keyboardType: TextInputType.emailAddress,
-              ),
-              TextFormField(
-                decoration: InputDecoration(
-                  label: Text('Ingresa tu correo electronico'),
+                decoration: const InputDecoration(
+                  labelText: "Ingresa un username",
                 ),
+              ),
+
+              const SizedBox(height: 20),
+
+              TextFormField(
                 controller: email,
                 keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: "Ingresa tu correo electrónico",
+                ),
               ),
+
+              const SizedBox(height: 20),
+
               TextFormField(
-                decoration: InputDecoration(label: Text('Ingresa tu password')),
                 controller: password,
-                keyboardType: TextInputType.emailAddress,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: "Ingresa tu contraseña",
+                ),
               ),
+
+              const SizedBox(height: 20),
+
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  style: ButtonStyle(
-                    backgroundColor: WidgetStatePropertyAll(Colors.white),
-                    shape: WidgetStatePropertyAll(
-                      RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    padding: WidgetStatePropertyAll(
-                      EdgeInsets.symmetric(vertical: 10),
-                    ),
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
-                  onPressed: () =>
-                      registerUser(context, email.text, password.text),
-                  icon: Image.asset('icons/register.png', width: 30),
-                  label: Text(
-                    'Registrate',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                  onPressed: () {
+                    registerUser(
+                      context,
+                      email.text,
+                      password.text,
+                    );
+                  },
+                  icon: Image.asset(
+                    "icons/register.png",
+                    width: 30,
+                  ),
+                  label: const Text(
+                    "Registrarse",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
@@ -81,35 +95,26 @@ Future<void> registerUser(
   String password,
 ) async {
   try {
-    await FirebaseAuth.instance.createUserWithEmailAndPassword(
+    await Supabase.instance.client.auth.signUp(
       email: email,
       password: password,
     );
-    Navigator.pushNamed(context, '/save');
-  } on FirebaseAuthException catch (e) {
-    if (e.code == 'weak-password') {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text('Error: ${e.code}'),
-          content: Text('La contraseña es muy débil'),
-        ),
-      );
-    } else if (e.code == 'email-already-in-use') {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text('Error: ${e.code}'),
-          content: Text('El correo ingresado ya existe'),
-        ),
-      );
-    }
+
+    Navigator.pushNamed(context, "/save");
+  } on AuthException catch (e) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text("Error"),
+        content: Text(e.message),
+      ),
+    );
   } catch (e) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Error: $e'),
-        content: Text('Ocurrio un error ${e.toString()}'),
+      builder: (_) => AlertDialog(
+        title: const Text("Error"),
+        content: Text(e.toString()),
       ),
     );
   }
