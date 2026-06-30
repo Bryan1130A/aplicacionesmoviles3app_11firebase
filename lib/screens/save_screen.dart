@@ -9,76 +9,94 @@ class SaveScreen extends StatefulWidget {
 }
 
 class _SaveScreenState extends State<SaveScreen> {
-  TextEditingController placa = TextEditingController();
-  TextEditingController marca = TextEditingController();
-  TextEditingController precio = TextEditingController();
+  final TextEditingController placa = TextEditingController();
+  final TextEditingController marca = TextEditingController();
+  final TextEditingController precio = TextEditingController();
 
   final _formKey = GlobalKey<FormState>();
 
   @override
+  void dispose() {
+    placa.dispose();
+    marca.dispose();
+    precio.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Save')),
-      body: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Center(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextFormField(
-                  controller: placa,
-                  keyboardType: TextInputType.text,
-                  decoration: const InputDecoration(
-                    labelText: 'Ingresa la placa del auto',
-                  ),
+      appBar: AppBar(title: const Text("Guardar Auto")),
+      body: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: placa,
+                decoration: const InputDecoration(
+                  labelText: "Placa",
                 ),
+              ),
 
-                const SizedBox(height: 20),
+              const SizedBox(height: 15),
 
-                TextFormField(
-                  controller: marca,
-                  keyboardType: TextInputType.text,
-                  decoration: const InputDecoration(
-                    labelText: 'Ingresa la marca del auto',
-                  ),
+              TextFormField(
+                controller: marca,
+                decoration: const InputDecoration(
+                  labelText: "Marca",
                 ),
+              ),
 
-                const SizedBox(height: 20),
+              const SizedBox(height: 15),
 
-                TextFormField(
-                  controller: precio,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Ingresa el precio del auto',
-                  ),
+              TextFormField(
+                controller: precio,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: "Precio",
                 ),
+              ),
 
-                const SizedBox(height: 20),
+              const SizedBox(height: 20),
 
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    icon: const Icon(Icons.save),
-                    label: const Text("Guardar auto"),
-                    onPressed: () async {
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  icon: const Icon(Icons.save),
+                  label: const Text("Guardar"),
+                  onPressed: () async {
+                    try {
                       await save(
                         placa.text,
                         marca.text,
                         double.parse(precio.text),
                       );
 
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("Auto guardado correctamente"),
-                        ),
-                      );
-                    },
-                  ),
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Auto guardado correctamente"),
+                          ),
+                        );
+
+                        Navigator.pushReplacementNamed(context, "/read");
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text("Error: $e"),
+                          ),
+                        );
+                      }
+                    }
+                  },
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
